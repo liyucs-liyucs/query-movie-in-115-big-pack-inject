@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安装助手 - 115 电影大包索引</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;--blue:#2563eb;--green:#059669;--orange:#ea580c}
+*{box-sizing:border-box}
+body{font:14px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);margin:0;padding:24px 16px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin-bottom:20px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.03);margin-bottom:15px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.num.done{background:var(--green)}
+.step h2{font-size:16px;margin:2px 0 6px}
+.step p{margin:5px 0;color:#374151}
+.tip{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.7}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+a.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border-radius:7px;padding:9px 16px;font-size:13px;white-space:nowrap}
+a.btn:hover{filter:brightness(.94)}
+a.btn.ghost{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+a.btn.green{background:var(--green)}
+a.btn.big{display:block;text-align:center;font-size:15px;font-weight:600;padding:15px;margin-top:12px;background:var(--orange)}
+code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:12px/1.5 Consolas,monospace;color:#b91c1c}
+.hl{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;color:#92400e;font-size:13px;margin-top:10px}
+.ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;color:#166534;font-size:13px;margin-top:10px}
+.btabs{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 6px}
+.btabs button{background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer}
+.btabs button:hover{background:#e5e7eb}
+.btabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bpanel ol{margin:8px 0 4px;padding-left:22px;color:#374151}
+.bpanel li{margin:4px 0}
+.detected{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:5px 9px;color:#166534;font-size:12px;display:inline-block;margin:2px 0 4px}
+.copyright{color:#9ca3af;font-size:11px;text-align:center;margin-top:20px;line-height:1.8}
+.copyright a{color:#6b7280;text-decoration:none}
+@media(max-width:600px){body{padding:16px 10px}.card{padding:15px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>油猴脚本安装助手</h1>
+  <div class="sub">按下面 3 步装好，之后在查询页点按钮即可自动定位、就地转存，不用再手动拖文件。</div>
+
+  <div class="card">
+    <div class="step">
+      <span class="num">1</span>
+      <div style="flex:1">
+        <h2>安装油猴扩展（只需一次）</h2>
+        <p>这是一个浏览器插件，装一次即可，以后所有脚本都能用。<b>页面已自动识别你的浏览器并给出对应步骤</b>；识别不对可点标签手动切换。</p>
+        <div class="hl"><b>Chrome / Edge 用户注意（138 及以上版本）</b>：扩展装好后，还要到扩展详情页打开【<b>允许运行用户脚本</b>】开关，否则脚本装了也不会运行、按钮点了没反应。这是新版本 Chrome 的强制要求，不是脚本问题。</div>
+        <div id="uaLine" class="detected">正在识别浏览器…</div>
+        <div class="btabs" id="uaTabs"></div>
+        <div id="uaPanel"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step">
+      <span class="num">2</span>
+      <div style="flex:1">
+        <h2>安装 / 更新脚本</h2>
+        <p>确认第 1 步的油猴扩展装好后，点下面这个按钮：</p>
+        <a class="btn big" href="115_open_and_find.user.js" data-rel="115_open_and_find.user.js" title="点击后油猴会弹出安装确认页，点『安装』即可">点此安装脚本（v0.10）</a>
+        <div class="ok">点击后会自动弹出油猴的安装确认页，核对脚本名为「115大包索引 - 打开即定位 / 就地转存」，点右下角<b>安装</b>即可。若以前装过旧版，再点一次这个按钮就会覆盖更新到最新版。</div>
+        <div class="hl"><b>如果点了没弹出安装页</b>，而是显示一堆代码文字：说明第 1 步的油猴扩展还没装好，请回去装好再点。或者手动操作：把安装包里的 <code>115_open_and_find.user.js</code> 文件拖进浏览器窗口，在弹出页点安装。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step">
+      <span class="num done">3</span>
+      <div style="flex:1">
+        <h2>验证是否装好</h2>
+        <p>回到查询页，搜索任意片名，点结果里的【在115中打开 ↗】：</p>
+        <div class="btnrow"><a class="btn ghost" href="index.html" data-rel="index.html" >返回查询页 →</a></div>
+        <div class="tip">如果新标签能自动打开 115 分享页、填入访问码并定位到片名，说明脚本已生效。转存功能还需先在 115 网页版登录账号。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copyright">
+    by: 网上小虫　邮箱 <a href="mailto:1085638@qq.com">1085638@qq.com</a>
+  </div>
+</div>
+<script>
+/* ===== 浏览器识别：按浏览器给出对应的油猴安装步骤 ===== */
+(function(){
+  var CFG={
+    edge:{label:'Edge（推荐）',name:'Microsoft Edge',
+      steps:['点下面的【Edge 加载项商店】按钮，打开油猴（Tampermonkey）页面',
+             '点【获取】，在弹窗里点【添加扩展】',
+             '装好后地址栏右侧出现圆形「TM」图标，即安装成功'],
+      btn:'Edge 加载项商店（推荐，国内直连）',url:'https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd',
+      cls:'green',tip:'Edge 加载项商店在国内可直接打开，秒装，最省事。'},
+    chrome:{label:'Chrome',name:'Google Chrome',
+      steps:['下载油猴官方 CRX 安装包（下面第一个按钮，本站直接提供，国内免梯子）',
+             '地址栏输入 <b>chrome://extensions/</b> 回车，打开右上角【开发者模式】',
+             '把下载的 <b>tampermonkey_stable.crx</b> 拖进这个页面 → 弹窗点【添加扩展程序】',
+             '若提示「程序包无效」：把 .crx 改名为 .zip 解压到纯英文路径文件夹，再点【加载已解压的扩展程序】选那个文件夹（_metadata 改成 metadata）',
+             '进入扩展【详情】，打开【允许运行用户脚本】开关（Chrome 138+ 必开，否则脚本装了也不运行）',
+             '装好后地址栏右侧出现「TM」图标，即安装成功'],
+      btn:'下载油猴官方 CRX（免梯子）',url:'tampermonkey_stable.crx',dl:1,
+      btn2:'官网直链（备用）',url2:'https://www.tampermonkey.net/crx/tampermonkey_stable.crx',
+      cls:'',tip:'<b>不用梯子</b>：官网 tampermonkey.net 国内可直连，本站已把官方 CRX 下载好直接给你。Chrome 130+ 拖入 CRX 常被拦，若失败就用第 4 步的解压加载法，或最省事——切到 Edge 标签秒装。'},
+    firefox:{label:'Firefox',name:'Mozilla Firefox',
+      steps:['点下面的【Firefox 附加组件】按钮，打开油猴页面',
+             '点【添加到 Firefox】，弹窗里点【添加】',
+             '装好后地址栏右侧出现「TM」图标，即安装成功'],
+      btn:'Firefox 附加组件',url:'https://addons.mozilla.org/zh-CN/firefox/addon/tampermonkey/',
+      cls:'',tip:'Firefox 附加组件商店一般可直连。'},
+    cn:{label:'国产浏览器',name:'360 / QQ / 搜狗 等国产浏览器',
+      steps:['打开浏览器自带的【扩展中心 / 应用市场】',
+             '搜索「Tampermonkey」或「篡改猴」，找到后点安装',
+             '装好后地址栏右侧出现「TM」图标，即安装成功'],
+      btn:'',url:'',cls:'',
+      tip:'国产浏览器各家入口不同、没有统一链接，按上面步骤在浏览器自身的扩展中心里搜索即可；360/QQ/搜狗的极速版（Chromium 内核）都能装。'},
+    cat:{label:'脚本猫（备选）',name:'脚本猫 ScriptCat（国产替代）',
+      steps:['油猴装不上时的国产替代：完全兼容油猴脚本和 GM_* API',
+             '到油猴中文网社区下载页下载脚本猫 zip 安装包',
+             '解压到纯英文路径文件夹 → 浏览器扩展页开【开发者模式】→【加载已解压的扩展程序】选该文件夹',
+             '装好后用脚本猫也能点本站第 2 步的按钮装脚本'],
+      btn:'脚本猫国内下载页',url:'https://bbs.tampermonkey.net.cn/thread-3068-1-1.html',
+      btn2:'脚本猫官网',url2:'https://scriptcat.org/',cls:'ghost',
+      tip:'脚本猫是国内团队开发的开源脚本管理器，兼容油猴脚本（含 GM_xmlhttpRequest），MV3 架构。本脚本未专门针对它实测，作为油猴装不上时的兜底方案。'},
+    other:{label:'其他 / 不确定',name:'其他浏览器',
+      steps:['到油猴官网下载与你浏览器对应的版本：tampermonkey.net',
+             '或最简单：改用 Edge 浏览器，按 Edge 标签的步骤秒装',
+             '装好后地址栏右侧出现「TM」图标，即安装成功'],
+      btn:'油猴官网（选对应版本）',url:'https://www.tampermonkey.net/',cls:'',
+      tip:'IE 等老旧浏览器不支持油猴脚本，建议换用 Edge / Chrome / Firefox。'}
+  };
+  function detect(){
+    var ua=navigator.userAgent||'';
+    if(/Edg\//i.test(ua))return 'edge';
+    if(/Firefox\//i.test(ua))return 'firefox';
+    if(/QQBrowser|MQQBrowser|MetaSr|QIHU 360|360SE|360EE/i.test(ua))return 'cn';
+    if(/Chrome\//i.test(ua))return 'chrome';
+    if(/OPR\/|Opera/i.test(ua))return 'chrome';
+    return 'other';
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  // 站内链接透传 sharecode（线上发布平台要求每个站内 URL 带 sharecode，否则 403）；
+  // 外部链接（含 ://）原样返回。单机版无 sharecode 时也原样返回。
+  function siteUrl(u){try{if(u.indexOf('://')>=0)return u;var sc=new URLSearchParams(location.search).get('sharecode');if(!sc)return u;return u+(u.indexOf('?')>=0?'&':'?')+'sharecode='+encodeURIComponent(sc)}catch(e){return u}}
+  var cur=detect(),tabs=document.getElementById('uaTabs'),panel=document.getElementById('uaPanel'),line=document.getElementById('uaLine');
+  if(!tabs||!panel)return;
+  Object.keys(CFG).forEach(function(k){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=CFG[k].label;
+    b.onclick=function(){cur=k;render()};
+    tabs.appendChild(b);
+  });
+  function render(){
+    Array.prototype.forEach.call(tabs.children,function(b,i){b.className=(Object.keys(CFG)[i]===cur?'on':'')});
+    var c=CFG[cur],h='<div class="bpanel"><ol>';
+    c.steps.forEach(function(s){h+='<li>'+s+'</li>'});
+    h+='</ol><div class="btnrow">';
+    if(c.url){
+      var ext=c.dl?' download':' target="_blank" rel="noopener"';
+      h+='<a class="btn '+c.cls+'" href="'+esc(siteUrl(c.url))+'"'+ext+'>'+esc(c.btn)+(c.dl?' ↓':' ↗')+'</a>';
+    }
+    if(c.btn2)h+='<a class="btn ghost" href="'+esc(siteUrl(c.url2))+'" target="_blank" rel="noopener">'+esc(c.btn2)+' ↗</a>';
+    h+='</div>';
+    h+='<div class="tip">'+c.tip+'</div></div>';
+    panel.innerHTML=h;
+    line.textContent='已识别：'+c.name+'（识别不对请点上方标签切换）';
+  }
+  render();
+})();
+</script>
+<script>
+/* 发布平台分享链接需带 sharecode，站内跳转自动透传 */
+(function(){try{var sc=new URLSearchParams(location.search).get('sharecode');if(!sc)return;
+document.querySelectorAll('a[data-rel]').forEach(function(a){a.href=a.getAttribute('data-rel')+'?sharecode='+encodeURIComponent(sc)}) }catch(e){}})();
+</script>
+</body>
+</html>

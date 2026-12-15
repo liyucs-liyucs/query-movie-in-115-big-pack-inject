@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>115 电影大包查询（数据注入版）</title>
+<style>
+
+:root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;--blue:#2563eb}
+*{box-sizing:border-box}
+body{font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);margin:0;padding:24px 16px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin-bottom:20px;font-size:13px}
+.envnote{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:9px;padding:9px 13px;margin:0 0 14px;font-size:12.5px;line-height:1.7}
+.envnote b{color:#1d4ed8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+input,button{font:inherit}
+input[type=text]{border:1px solid #d1d5db;border-radius:7px;padding:10px 12px;background:#fff;color:var(--text);outline:none;flex:1;min-width:0}
+input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+input[type=text]:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
+button{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:10px 20px;cursor:pointer;white-space:nowrap}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.55;cursor:not-allowed}
+/* 磁力/115/ED2K 查找工具入口（页脚紧凑链接，不喧宾夺主） */
+.toolbanner{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#4338ca;
+  font-size:12px;padding:3px 10px;border:1px solid #c7d2fe;border-radius:999px;background:#f5f3ff}
+.toolbanner:hover{background:#ede9fe;text-decoration:none}
+.tb-badge{flex:none;font-size:11px;font-weight:700;color:#fff;background:#6366f1;border-radius:4px;padding:0 5px;line-height:16px}
+.tb-go{color:#6b7280;font-size:11px}
+/* 数据加载进度条 */
+.loadwrap{margin-top:8px}
+.loadtrack{height:7px;background:#dcfce7;border-radius:999px;overflow:hidden;border:1px solid #bbf7d0}
+.loadfill{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:999px;transition:width .2s}
+.loadtext{font-size:11px;color:#166534;margin-top:4px}
+.searchrow{display:flex;gap:10px;align-items:center}
+.savemode{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:11px;padding:8px 11px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.savemode label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.savemode input[type=radio]{accent-color:var(--blue);width:14px;height:14px}
+.smlabel{font-weight:600;color:var(--text)}
+.sminfo{color:var(--muted);font-size:11px}
+.hint{color:var(--muted);font-size:12px;margin-top:10px}
+.summary{font-size:13px;color:var(--muted);margin:16px 0 10px}
+.result{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:11px;background:#fcfcfd}
+.rtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.rtop a{font-weight:600;color:var(--blue);text-decoration:none}.rtop a:hover{text-decoration:underline}
+.badge{background:#eef2ff;color:#3730a3;border-radius:999px;padding:2px 10px;font-size:12px}
+.badge.movie{background:#fef3c7;color:#92400e;font-weight:600}
+/* 大包介质/画质标签：折叠时在大包名字下方同一排罗列 */
+.ftags{display:inline-flex;flex-wrap:wrap;gap:5px;vertical-align:middle;margin-left:8px}
+.ftag{display:inline-flex;align-items:center;font-size:11px;line-height:16px;padding:1px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+.ftag.disc{background:#fee2e2;color:#b91c1c}
+.ftag.fmt{background:#e0e7ff;color:#3730a3}
+.ftag.hdr{background:#fef3c7;color:#92400e}
+.ftag.codec{background:#dbeafe;color:#1e40af}
+.ftag.audio{background:#dcfce7;color:#166534}
+.meta{color:var(--muted);font-size:12px;margin-bottom:7px}
+.samples{font-size:12px;color:#374151}.samples div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}
+.samples span{color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.copyurl{background:#eef2ff;color:var(--blue);border:1px solid #c7d2fe;border-radius:6px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.copyurl:hover{background:#e0e7ff}
+.copyurl.copied{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+.open115{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:6px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.open115:hover{background:#ffedd5}
+.diritem .open115{padding:2px 8px;font-size:11px}
+.save115{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:6px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.save115:hover{background:#d1fae5}
+.diritem .save115{padding:2px 8px;font-size:11px}
+.samples .srow{display:flex;align-items:center;gap:6px}
+.samples .sname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.samples .ssize{color:#9ca3af;flex:none}
+.samples .save115{padding:0 7px;font-size:11px;line-height:18px;flex:none}
+.samples .lvlbtn{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:6px;padding:0 7px;font-size:11px;line-height:18px;flex:none;cursor:pointer}
+.samples .lvlbtn:hover{background:#e0e7ff}
+.samples .lvlbtn.open{background:#c7d2fe}
+.samples .levelbox{white-space:normal;overflow:visible;text-overflow:clip;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:6px 9px;margin:3px 0 7px}
+.levelhint{color:var(--muted);font-size:11px;margin-bottom:5px}
+.lvlrow{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:11px}
+.lvlnum{color:#9ca3af;flex:none;width:18px;text-align:right}
+.lvltag{color:#6b7280;background:#eef2ff;border-radius:4px;padding:0 4px;font-size:10px;flex:none}
+.lvlrow .lvlname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+.lvlrow.file .lvlname{color:#4338ca;font-weight:600}
+.lvlrow .save115{padding:1px 7px;font-size:11px;line-height:17px;flex:none}
+.lvlrow .open115{padding:1px 7px;font-size:11px;line-height:17px;flex:none;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.pkgcard{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;margin-bottom:16px;background:#fff;overflow:hidden}
+.pkghead{padding:12px 15px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.pkgheadtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pkgnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;color:#fff;font-size:13px;font-weight:700;flex:none}
+.pkgtitle{font-weight:700;color:var(--blue);text-decoration:none;font-size:15px}
+.pkgtitle:hover{text-decoration:underline}
+.pkghead .meta{margin:0}
+.dirlist{padding:2px 15px 8px}
+.diritem{padding:10px 0;border-bottom:1px dashed var(--line)}
+.diritem:last-child{border-bottom:0}
+.dirhead{display:flex;gap:10px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.dircount{color:var(--muted);font-size:12px}
+.foldbtn{margin-left:auto;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:6px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.foldbtn:hover{background:#e5e7eb}
+.foldbtn.open{background:#eef2ff;color:var(--blue);border-color:#c7d2fe}
+/* 启动进度 */
+.bootbar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.bootline{display:flex;align-items:center;gap:8px;font-size:13px;color:#1e40af}
+.bootline b{font-size:13px}
+.bootspin{width:14px;height:14px;border:2px solid #93c5fd;border-top-color:#2563eb;border-radius:50%;animation:bootspin .8s linear infinite;flex:none}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+#bootText{color:#1e3a8a;font-size:12px}
+.boottrack{height:6px;background:#dbeafe;border-radius:999px;margin-top:9px;overflow:hidden}
+.bootfill{height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .25s}
+.boothint{color:#6b7280;font-size:11px;margin-top:7px}
+.libstat{display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px 14px;margin-bottom:16px;color:#166534;font-size:13px}
+.libstat b{color:#065f46;font-size:15px}
+.msg{font-size:13px;margin:8px 0;color:var(--muted)}
+.cardtitle{font-size:15px;font-weight:700;margin-bottom:10px}
+.importcard{margin-top:16px}
+.importcard .hint{margin-bottom:4px}
+.impmessage{margin-top:10px;font-size:13px;line-height:1.7;min-height:1px}
+.impmessage:empty{display:none}
+.impmessage.ok{color:#047857}.impmessage.err{color:#dc2626}.impmessage.warn{color:#b45309}
+.impprogress{height:6px;background:#e5e7eb;border-radius:999px;margin-top:8px;overflow:hidden;display:none}
+.impprogress i{display:block;height:100%;width:12%;background:var(--blue);border-radius:999px;transition:width .3s}
+.confirmbox{display:none;margin-top:10px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px}
+.confirmbox .warntext{color:#92400e;font-size:13px;margin-bottom:9px}
+.confirmbox button{margin-right:8px;padding:6px 14px;font-size:12px}
+.confirmbox .cancel{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+.sharecard{margin-top:16px}
+button.ghost{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+.filepick{display:block;width:100%;border:1px dashed #c7d2fe;border-radius:8px;padding:11px 12px;background:#fafaff;color:var(--muted);margin:8px 0;font-size:12px}
+.shareitem{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;background:#fcfcfd}
+.shareitem.conflict{border-color:#fcd34d;background:#fffbeb}
+.shareitem.dup{opacity:.65}
+.shareitem .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.shareitem .r2{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-all}
+.vf{font-size:11px;border-radius:999px;padding:2px 8px;background:#dcfce7;color:#166534;white-space:nowrap}
+.vf.size_conflict{background:#fef3c7;color:#92400e}
+.vf.duplicate,.vf.invalid{background:#f3f4f6;color:#6b7280}
+.sharebar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.allpick{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#374151;cursor:pointer;user-select:none}
+.allpick input{width:16px;height:16px;accent-color:var(--blue)}
+.shareitem .fname{font-size:11px;color:#9ca3af;word-break:break-all;margin-top:2px}
+.copyright{color:#9ca3af;font-size:11px;text-align:center;margin-top:20px;line-height:1.8}
+.copyright a{color:#6b7280;text-decoration:none}
+.copyright a:hover{text-decoration:underline}
+.qqava{width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-left:5px;border:1px solid #d1d5db}
+@media(max-width:600px){body{padding:16px 10px}.card{padding:16px 14px}.searchrow{flex-direction:column;align-items:stretch}.searchrow button{width:100%}}
+
+.staticbar{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 13px;margin-bottom:14px;color:#166534;font-size:12px;line-height:1.7}
+.staticbar b{color:#065f46}
+.loading{color:var(--muted);font-size:13px;padding:8px 0}
+/* 手机端长文件名/目录名：点击展开显示全称（桌面仍可 hover 看气泡） */
+.samples .sname,.lvlrow .lvlname,.badge.movie{cursor:pointer;word-break:break-all}
+.samples .sname.expanded,.lvlrow .lvlname.expanded,.badge.movie.expanded,
+.samples .srow.expanded,.lvlrow.expanded{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.samples .srow.expanded{align-items:flex-start;flex-wrap:wrap}
+.badge.movie.expanded{display:inline-block}
+/* 桌面鼠标悬停展开；手机上无 hover，只走点击，避免点完卡在展开态 */
+@media (hover:hover){
+  .samples .srow:hover,.lvlrow:hover{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .samples .srow:hover .sname,.lvlrow:hover .lvlname,.badge.movie:hover{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+  .samples .srow:hover{align-items:flex-start;flex-wrap:wrap}
+  .badge.movie:hover{display:inline-block}
+}
+
+  .loadbtn{background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:7px 15px;
+    font-weight:700;font-size:13px;cursor:pointer;letter-spacing:.4px}
+  .loadbtn:hover{background:#6d28d9}
+  .loadbtn:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>115 电影大包查询</h1>
+  <div class="sub">数据注入版 · 空壳页面，数据由 QQ 群文件 LOAD 注入。</div>
+  <div class="envnote">
+    <b>这是数据注入版（与 GitHub Pages 版完全隔离）：</b>
+    <ol style="margin:6px 0 5px;padding-left:20px">
+      <li>从 QQ 群文件下载 <b>data.json.gz</b>（不要解压）；</li>
+      <li>打开本页，点上方 <b>LOAD 数据</b> 选择该文件，等进度条到 100% 即可搜索；</li>
+      <li>数据只在当前页面内存中，刷新后需重新 LOAD，不会写入浏览器缓存。</li>
+    </ol>
+    站点本身不含任何大包数据。转存需在<b>已登录 115 网盘</b>的浏览器中装好油猴脚本；不装插件也能查到大包入口。
+  </div>
+  <div class="staticbar" id="staticBar">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="loadBtn" class="loadbtn">LOAD 数据</button>
+      <input type="file" id="fileInput" accept=".json,.gz,application/json,application/gzip" hidden>
+      <span id="barMsg">GitHub 空壳版 · 请点【LOAD 数据】选择 QQ 群文件里的 data.json.gz</span>
+    </div>
+    <div class="loadwrap"><div class="loadtrack"><div class="loadfill" id="loadFill"></div></div><div class="loadtext" id="loadText">等待注入数据…</div></div>
+  </div>
+  <div class="card">
+    <div class="searchrow">
+      <input type="text" id="q" placeholder="例如：英雄、沙丘；或多关键词：豪斯医生 第3季（全部命中）" autocomplete="off" disabled>
+      <button id="searchBtn" disabled>搜索</button>
+    </div>
+    <div class="hint" id="searchHint">正在加载数据，请稍候…</div>
+    <div id="results"></div>
+  </div>
+  <div style="text-align:center;margin-top:18px;font-size:12px"><a href="install.html" data-rel="install.html" style="color:#2563eb;text-decoration:none" title="首次使用？按引导装好油猴扩展和脚本">首次使用？点这里安装油猴脚本 →</a><div style="color:#6b7280;margin-top:4px">为直达大包内部目录转存用，只需要大包的URL可不安装</div></div>
+  <div class="copyright">
+    数据注入版 v1.00 · GitHub 空壳，数据由 QQ 群文件 LOAD 注入<br>
+    仅提供查询功能（转存 / 在115中打开需安装油猴脚本）
+  </div>
+  <div style="text-align:center;margin-top:6px;font-size:12px"><a class="toolbanner" href="https://liyucs-liyucs.github.io/magnet-search/" target="_blank" rel="noopener"><span class="tb-badge">搜</span>磁力、115、ED2K查找工具<span class="tb-go">→</span></a></div>
+  <div class="copyright" style="margin-top:2px">by: 网上小虫<img class="qqava" src="qq_avatar.jpg" onerror="this.onerror=null;this.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQIAJgAmAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCABkAGQDAREAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAABwgFBgMECQIAAf/EADUQAAEDAwMCBAUBCAMBAAAAAAECAwQABREGEiEHMRNBUWEIInGBkRQjMkJSobHh8BbB0TP/xAAbAQACAwEBAQAAAAAAAAAAAAAEBQIDBgcBAP/EADIRAAICAQMDAgQFAgcAAAAAAAECAAMRBBIhBTFBIlEGEzJhFBVxgaEjUgckQpGxwdH/6wJSAAAAAfrpOxJVAy34v5gknV3282UAAAI4bWU6p+WWQ6vHsbnbduhCEkKGs0bXDLaJEnJ8AAkB14M0uaEwovcmb3n0O6NuVId1wPNaPvt+Gd8BMs4sT7jZ7GxMzGYIh5TBVTBl4fstdgAds842Kv9dHgPhOP2mznauqhjJ500YNdB7oV3F/6F96mA/rlWHSAlnMtGUKxDBatzIUDXuIu95/d3/7idQh7jxhjyR2F9BFMOu5E/moDHAKElNPwBM75B77kvaQLstUMu4+Yqhn9YiW5Ufjg0V8NR2Z2uWvulI+Ex2BK3c8RnCfoVYlV3Kjc0FM4RfRI87q2FHvLYraLs8UwHeA8KL2rl5TRT1zzIhBU+ZNAfQdi2Lr7m0QCrhRp48xS2/GKX2utcbbQKF9Zkd1gI3DBSEtRBSaDWIAgZmBiaBccc3c+dg+PH15mvcgrThKCeHI2ihgdgkiAi9k5z/PNHafOo0VsrYcZ03jC9ci/Ogbj0UdnTPMYwu6vkkiGZdwMnJXnxxYZiEmRQSkBu0iepckOW7dReS3uc8ps1qPt4oZKRMOxtqvJO1Obka4s7xLAa7iMNynAvX1qpF+vF0m1i2CBTcUd/v4xncLj3W1DD1IwV51L7npSXawbC0NFEkAo32/PnBBQ0IQ18UVi63u8pWuaCmhVJZr6qS364fjmuzomTDwKP2scsBMxPL3ojSetlvZCpvm5otb/wAbOn9ZklmfIwDdnM7qYRRxPXrU8WaW4Mn20tebRRQeybQiNAaV70b+ui7cc6MmMN3IyLOxv/aAAwDAQACEQMRAD8ASC1thWWdwUplZbJ9cdv6V0foto1GlVvMxHWazTew8GSzkMqT2rUBcDmZT5gzxP21z5FjubEuMstPtKCkqFXVE1sGE9vrTVVNVYMgw/27qLbrrp9uetxMeanCHWR/N6geYNN7dfp6q/mWOBOXj4d1p1f4elCynsf/AEzw/wBQiGz4aAXdvdQyr8dhWJ1nxTjK6Vf3M6D0/wDw9Xh9c+B/av8A2ZRLrri73J5wNPFhlAzlPBP3rKXda11pybCP04nQtN8L9J0owlAP68/8yqPalvswEi5SQUfOnLh4oX821qkf1T/vD/yLphBxp1GfsJgc1PfLpHkRp0lUyO+2Ult4cEDNWWda1lqlLGyDKafhzp2ndbaKwrA5yMytWuAbY88WGylt4bVsk8e2Pes3eBYP0nSOk9RPT7DnlT3E3tH3yXpXXlqnQwoPRX0vIDgwAR3H4zQN1SvQwfzHgWrXalVr5zDZ1360HVz0WRDgSmXkNpCkuEbUnB5HPPcVnNFoCrncYS27SIaF5HvPfQrp3d9TQBdJ7K3FzFKEdH8TbWfncH18vajNU6VNtWAW2fMbeeITZuh9S6efNtg6mjR48YBASsYJyM54+tLPm1k5ZZABiBgxLbMS1JXuVlbh3Ejtmu99NC6bFa9pxjqIbUKXaEKHaXbhFWtppbqW0b1qQkkJHqfQVtfTgA+ZzlmYMftK3dfDgu4cUArvj/ukfUtcuhTPk9pp+laN9e/H0jvPot+badSpK0pPcYP7o/8Aa5rdfZqGLuZ0xKEoUIgk6nUKUoQlrbtCd2c9yar3eJ9jE0Y14Tsd3HK1c49RUCZPE822Qha18DK2iBz2Iziongz0CbcBCEzWQsBTSjxx2Oe33CjUZKSabZHASVtgbHPAWO3nwf61BhkSSk5mxM0S1c4y0suqadQMocQcKA9j/uaHK4h9N70ndWcGR3TPpNe9adR4VglrelxUK8Z9aySkNDvj69vvUbXrqr3KOYQt+o1DbbH48zoLetHvaDi6chQIy4a0NFSlNNZSAcAJB8iBSHUadvlg4yTJVahXsbJ4EimdK3iM2GyxClEFX7aSo71jccE8emKqXprsMk4lja9AcLOYEGQn9W1k7EBQCj3wM812JGKeoTnhTcdrdjHIs9utmjPh01Fc2bhHmtzEp2OYCVDt8nfv7Vfb1Ii1LbRjb/MUv0gFXopbO494lGqdTLkTFr37lrVlQHkPIVlNXqX1VptfzNno9HXoaVprHA/mRzV6WQVDv5j0oPMI8yfRfTsUQdvyY4+wr6eEDzN9m6ZdbxwCk5NfZnuMzet08DwXD8pBGfzzUc5nu0SYjTjsbAOCkbSD5kf4qPafYkvHua5rbnPLqA5nH8SeD/aok4liqTzJu0agMa4MKUcIXwrnyV5/moHmSAwYwXwz64s2mupkNi7tttx5v7ESFDGxYOUgn0zQxQWMCfEmzMEO2OXr+4LVuW0yp9IGUpQM59qOwIrT7wXwp95lJdcftbrBLighBKQQnypDe2tNh+X2jqoaUKN55nI2BuWMniujJZkTJ2JtMtesepjyOnFp0pHeUllt9yXJA43KPCR74AzS3X3l3Ce0YaLTitd/kwPSJZffKjSqHzPFdJPJ7mvMz4SbjkrQUg5BzXuZ7tzJmKspDSgDlPynFeSW0iSxHhSXEJHyZG38ZqIM9ZZKNlaXDxlKjn74FQ3CS2SVta1MhOeNq859AeDUWMsUeJvOEhLYzhTasZqvMiwlksd8UZLKlK+Ykcg9lCviOOJ8J0Q6F6vc6h9O4UlxRdmRcx5HcnKexP1Tg1eli4AJ5gFtRU5A4ktf3VxrgUIYUobQcgVeePEpAyM5nGGK4EpI3ZOAcCmmntDrmQ1VRR8Sp3uUX5jx8geBSyxt7loeg2IFkanJVVOZ7JO3RlvuNJQCSVcAV925MmAT2hf0J0teuoDj6HCSPlQ2KEsvxwIfVpy3MKNm6JW9hxtyY3IQhJBUFgYPtQj6hiDiHLpllqkfD7aNTRlm2rWxMUrIOfl/3FUrqXQ4Mm9CESzq+H3T1qhNxn1vSpAACloIBBAFVtqGJzPFpTyJt2T4XI93l+MkS2IqgcnKT9Kl+JbE9OnXvKR1o6EXPpkwJgzLtrpG18DlJ9DV9Oo3nBg91HpysEtqfwshXGF+XlTAjjiKwcnEZH4cOv7XSB2a5dfHXZZGBIbYTvUkpJG4DI8jQVlTOwKdxLtyhDujC2b43OntzirdSwvYlxSEl5tQUR7jHvRxbUf2iAfKqPO4zkSrxVMB1pX7RsZx/MPMVbVbsMOtrWxcHxKzKO951R8zmvcwcg+J4ZRlQGM19IiFXpJpNF0fMx4Dw2lfL9aEvfbwIdp688xi7BejptxtFvtUm7yiM+HGSNo+qj/mlhUOeTiOlOwekZhIj61ut+giPddISbQlaSEvLWlYB9+xFUOiryrZn1bOx9S4ll6P2s3GcpspKFjkg/WqSR4hLqQsmOsUC6aeWH7XbzMOAEthYQCr1JPYVBQGfaTgStcheBkyQ6Sav6jobZ/UaWhyIhxuaauCPFx7DGD+RRTKij0nMq9bH+oMQ4dSNDxuo/TCdDfgriOuslSW3RhSF4oYNtIaUch9pOROTqWlW67zITnyuMLU2r6pP+K031KDEzjaxln09HN3U5b1K2CUQkKxnBI7486j2YGVuQEJm+10on25TrLV0juJCzyW15z9qYbwe8z/AOMX2P8AEXizLSHBuwRyOaXYmxA5lWkNbXnAPI0QO0Afkz1FZ/aJBFeniVgRkum9oTbdOwkbfndSHFH60nuYluY8oTCiMf0rsUeQ2PGQkp8vKldrnMbrWccS063hRbDF3kYCv3GweVH0qtMsZMe0sfw9XyBLn4msfppG/aQrjAz6VIrhp9bnZDN1GYhWuGmVLiCbaVkJccSM+Hnz+lfMNpglOW4B5mHQdgsSnUPWt1KQvkc5qIJPafWlwMMIVJTHgW5aVq3/ACHn7V82R3i8fVmcbuokZMfqNe3EEBtya6sAehWa0tJLVgRdqBhzMmj5oiaitxc4SmS3u+m4A/3NWYPiA2kmthHGhaPS0wD+iQkLJWAeDg0yFPHJmIO7PJnMa1AKWtBPnkUt/WdPUDJEi34pD6+PPFTzxAX4MyQWdkpvcOD61LvIr9UZnReH7ZC5GPDTj8Unt+ox9UM4xDx02fCXmW1K2pB5OaWuvMfKfTibHWMLutzjqiyCUtYwnuKtrHGIBkqZ46ZRLpIvBebmNpKcZb24/FeWKAMCWhiy5xmMjatNPytOTYt2uEiW3JTwlahtT9MVEKO5gz2YIwJQ9HN3DQupnLcX1PxQdzSif4fKqGGDxDsi1MmH5rUqpNilKJ3KQwtXfzCSajuz3imyva2Zyk13ZHrJfn2pqkrlqUVrCTnGTWjofenEVasBTJnpHoN7Xet7Vb2lJZQ7IQVurOAlIUCfvgHFFqCTgRcclSROlK9NW5zb4kVtakpCdxTycUd8xxxmIGoRjnE4jtwf0tw2gkpJBBoAfebQA5ma7WZTMltwnbHfxhwjhJ969B8Qa5dvOJ5gWd5m5JizmFstk5DyRuCffjyqTKcZEoVlzzDf07nxpMYxmHw6qLhCjgjy8s0suUg5IjrTOp4ENGkpS48lv0pa8eK2BiY+p1wmWU74iP1CgnckFWO/vVlChjgmDD1tiUbTWsbo3MTINpufjIUMhjapJz35zijTWhHeNqvxKelacxhulV+6j3q6slMH9Bp1w4Wmc8Fu7efmCRwk4oWxEUek8wTVI6rm9QD9u8IVvjOSNQOuPEnw1FAz6ClxwDBqydk3eqvU9npN09l3ZUcTpDq0x2Ie7BeUo9ux7Dce3lV2npN9gUQPVXrQm5oh3UOx6u1VIuOt5dift9skPp3NJyoMpPCRzzjjGcd62NOjausLMRZ1Om+4qG5jD/CO3pe66buTU24RbbdmHm3oyXXg25lPOST3GQOKvfSW1ciEjWqoAX9446W0rQlQWkhQyCOQfcYqvBEXEk8icQZykolNr7eVBe2JrM45lw0g9FuBQxKQh9jI3JVgg+X/AHUHB3CV6g5TiWK26cYfthSy0lKULWgpBztwo8d+2MUwVcjMy99hSzBkaxFf0feETm0kx1fI8B6ev2zQ11W5cRhpNSA3eGjS9/ZlstvNLBGM0gsrI4mur1G4DmWKW+jUDoQo5IG3CvOoKNk9PLS56J0MkMeIGylBOSN3FUNaw4EZLrrkAUNGG0fZzEtzSeEpKeeagCSMtFt9j2tlzMM+ExFmHw8FZPlVQUsczz5uxYOZWzX2onBIQ29GgLUxHR3wrPKufM4/Arb9M06Vpu8mcp+IuoWWvsBwBCpatIQZmnZFrmR0qhy2lsuocTn5VDB9O2c59q0gGROfLa1VosXjEQ17paxprWepLPfrg5HlWh4IIZG1KkLUna4XNpCU4UD2+9XbyQDOk1WC5A6+ZsWj4jte9O4psUS9hcWMohoOhD5Sk9gFc8e3lVZqR+SIQAfeK8uP+tS4VOoaQ2ncpS88+wx5msjkLyZtl9TDjMrckPJW4YnjeGCQpSM7e3bj2opMFR7wHUgJcwHaFDoDqMC4ybHKc+V8eKxu/nH7w+4/tRNftM31JSFFg8Q6ydK/qo6gUBaVDkdxU2rBEz1eq2nIMo8uz3DRM/xWQpVvcV8pHOw/yn2pPqKdpmy0GtF4255l70xe0SVJWpBCvUUrZJoFvZYWLBqdTTQS06eeCKBaogwpdSD3EJVh1jcpbAZaG1PberyqrbJM+7tJu8OPWfTFwuS3tryWVFLqu+4jAx9zViYLBRBbThSZD9MNNOxGGNx3KCexySSe/wDvvW/0ybQJxTqdwsY++YbYTCQNiUlCwR8wG0k+/amg45MzTHOcRPvjytE/Teq7BqiBKVFF1iqt8h1pexS1IxwrBPBSpP4qCt/pm16JZurKHuIDotgsMVstoS7cRwTIjKbdQokDOFLCT3z5Y9z3qxSMTS4zFhvL6hG2hRBKhnB796ylQzy01lrlR6TJnQ8K3SLXdVToofc8IpZUVqHhrIOFcAgffiitsVt3kdpHxmb01IYTlcc+JwoBQx5j1+leMjEejvJ+g+lxkRxulOtoWqrelLm3x2SG3ULTghX0OcA8mmlR3rlhOcdS0zae0lPphJd0bFubBbLAfZcTylW45Hbt/ivbKFccxfRrHoYMDgyuJ6Ry7DOK4zP62BnOB/8ARse48x71mdVonTleROjdO67RqFC28NLJZ9OQJJSW3ltKB/dzyPsaRMzDvNYFR+RCZYWYmnYanlZkLSMgrPAofkmWgCUkXu8dWdatQEulqxQHQ48hH7rqwflQT/XHtTvp+lDMHImc63rRpqSgPJjGaZsDcGG3uwlxKRwrGMf19K2lde0TjOou3mTaIi0SEKQtKechIOBj7YojIEB2t3MXr4/bcJHRRqQpAU5FurKk85KNyFpPYnvxVR95pOhsV1LLnuIilj6nXbT1tbgxmrc6w2SUmVBZeWMnONykk4zmo5E3f7wIXTlaQeRikNfaaG3vMEZAWATV47wUzfiLU06AglGDkEVOQ8QhdLtST7dqmGlh4oDh2LHfeCe59TViEhor11avScjtHn6dz3pMEeIQrBI+vbvTROQJzLUqA/ELtriNOIWsp5QB9/8AfapEAwAOycgyY/4XZ7s2XX4iQ9gHxW/lV5eY7/ek2p0lL5JE1vTeq6uohVfiCvrFGOnrjFtkN95EeThKypQKgCQODj3rLPUqWBROnaXVWW0Gxu8JfTbR1q07a47MOOE8JWpxRytaiclRPma1emRVUACcx6pfZdaxcwpNsJQ0kgnnGR+KZp2mVfuJ5SAXgk5KRjjcf/a+B9Mj3MXL4/mxH6GNpQVYXdmQdxzxscPGe3apHkCPOhj/ADRP2nNUuqSSAaonRQJ//9k='" alt="QQ头像">　邮箱 <a href="mailto:1085638@qq.com">1085638@qq.com</a></div>
+</div>
+<!--__INLINE_DATA__-->
+<script>
+/* ===== 静态查询页：纯前端，数据与查询逻辑全部本地 ===== */
+const $=id=>document.getElementById(id);
+/* 发布平台分享链接需带 sharecode，站内跳转自动透传 */
+function relUrl(path){try{var sc=new URLSearchParams(location.search).get('sharecode');return sc?path+'?sharecode='+encodeURIComponent(sc):path}catch(e){return path}}
+function fixRelLinks(){document.querySelectorAll('a[data-rel]').forEach(function(a){a.href=relUrl(a.getAttribute('data-rel'))})}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtSize(n){n=Number(n||0);const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return (i===0?Math.round(n):n.toFixed(2))+u[i]}
+
+/* 依据大包命中文件样本推断介质/画质标签，折叠时在大包名字下方同一排显示。
+   规则：单个文件内部多个特征为「与」关系（如 ISO 且 UHD → 4KUHD原盘）；
+   不同文件得到的标签为「或」关系，取并集分别罗列，不合并成一个标签。 */
+function mediaTags(gs){
+  const all=[];
+  for(const g of gs){
+    const dir=(g.topdir||'')+' '+(g.package_title||'')+' '+(g.alias||'');
+    for(const s of (g.samples||[])){
+      const fn=((s.name||'')+' '+(s.path||'')).toLowerCase();
+      const ctx=fn+' '+dir.toLowerCase();
+      const t=[];
+      // 容器/原盘类：后缀决定封装，文件自身是否含 UHD 决定 4K 原盘
+      const iso=/\.iso\b/.test(fn), uhd=/(uhd|\b4k\b|2160p)/.test(ctx);
+      if(iso) t.push(uhd?['4KUHD原盘','disc']:['原盘ISO','disc']);
+      if(/(\bbdmv\b|bdmv\/)/.test(fn)) t.push(['蓝光原盘BDMV','disc']);
+      if(/\bmkv\b/.test(fn)) t.push(['MKV','fmt']);
+      if(/\bmp4\b/.test(fn)) t.push(['MP4','fmt']);
+      if(/(\bts\b|\bm2ts\b)/.test(fn)) t.push(['TS','fmt']);
+      // 画质类
+      if(uhd&&!iso) t.push(['4K UHD','hdr']);
+      if(/(\bdv\b|dolby.?vision|杜比视界|dvhe)/.test(ctx)) t.push(['杜比视界DV','hdr']);
+      if(/(hdr10|hdr10\+|\bhdr\b)/.test(ctx)&&!/(\bdv\b|dolby.?vision|杜比视界|dvhe)/.test(ctx)) t.push(['HDR','hdr']);
+      if(/\b1080p\b/.test(ctx)) t.push(['1080P','codec']);
+      if(/\b720p\b/.test(ctx)) t.push(['720P','codec']);
+      // 音轨/版本类
+      if(/(dolby.?atmos|全景声|\batmos\b)/.test(ctx)) t.push(['杜比全景声','audio']);
+      if(/(dts-?hd|dts:x|dtshd)/.test(ctx)) t.push(['DTS-HD','audio']);
+      if(/(国语|国配|普通话|mandarin)/.test(ctx)) t.push(['国语','audio']);
+      if(/remux/.test(ctx)) t.push(['REMUX','codec']);
+      if(/(web-?dl|webdl|webrip)/.test(ctx)) t.push(['WEB-DL','codec']);
+      if(/(\bx265\b|\bhevc\b|h\.?265)/.test(ctx)) t.push(['HEVC','codec']);
+      if(/(\bx264\b|h\.?264|\bavc\b)/.test(ctx)) t.push(['H.264','codec']);
+      for(const x of t) all.push(x);
+    }
+  }
+  const order=['4KUHD原盘','原盘ISO','蓝光原盘BDMV','MKV','MP4','TS','4K UHD','杜比视界DV','HDR','1080P','720P','杜比全景声','DTS-HD','国语','REMUX','WEB-DL','HEVC','H.264'];
+  const map=new Map();
+  for(const [n,c] of all) if(!map.has(n)) map.set(n,c);
+  const sorted=[...map.entries()].sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+  return sorted.slice(0,9).map(t=>'<span class="ftag '+t[1]+'">'+esc(t[0])+'</span>').join('');
+}
+
+function copyText(t,btn){
+  const done=()=>{if(!btn)return;const old=btn.textContent;btn.textContent='已复制 ✓';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent=old;btn.classList.remove('copied')},1600)};
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){alert('复制失败，请手动复制：'+t)}ta.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(fallback);
+  else fallback();
+}
+function toggleDirs(id,btn){
+  const el=$(id),open=el.style.display!=='none';
+  el.style.display=open?'none':'block';
+  const n=(btn.textContent.match(/\d+/)||['?'])[0];
+  btn.textContent=open?'展开 '+n+' 个目录 ▼':'收起 '+n+' 个目录 ▲';
+  btn.classList.toggle('open',!open);
+}
+/* 在115中打开：URL 带 hash 关键词，油猴脚本读取后自动确认提取码+搜索定位 */
+function openIn115(btn){
+  const url=btn.dataset.url||'',kw=btn.dataset.kw||'';
+  if(!url){alert('该大包没有可用的分享链接');return}
+  if(!/^https?:\/\//i.test(url)){alert('分享链接格式异常：'+url);return}
+  const sep=url.indexOf('#')>=0?url.split('#')[0]:url;
+  window.open(sep+'#/mfind/'+encodeURIComponent(kw),'_blank','noopener');
+}
+/* 文件行的层级转存选择器 */
+function toggleLevels(btn){
+  const row=btn.closest('.srow');
+  const box=row?row.nextElementSibling:null;
+  if(!box||!box.classList||!box.classList.contains('levelbox'))return;
+  const open=box.style.display!=='none';
+  box.style.display=open?'none':'block';
+  btn.textContent=open?'选层级 ▾':'收起 ▲';
+  btn.classList.toggle('open',!open);
+}
+function levelBoxHtml(s,g){
+  const parts=(s.path||'').split('/').filter(Boolean);
+  if(!parts.length)return '';
+  let h='<div class="levelbox" style="display:none"><div class="levelhint">转存层级（从分享根到该文件，逐级可选）：</div>';
+  parts.forEach((name,i)=>{
+    const isFile=i===parts.length-1;
+    const dp=JSON.stringify(parts.slice(0,i+1));
+    h+='<div class="lvlrow'+(isFile?' file':'')+'">'+
+       '<span class="lvlnum">'+(i+1)+'</span>'+
+       '<span class="lvltag">'+(isFile?'文件':'目录')+'</span>'+
+       '<span class="lvlname" title="'+esc(parts.slice(0,i+1).join('/'))+'（点击展开全称）" onclick="toggleFullName(this)">'+esc(name)+'</span>'+
+       (!isFile?'<button class="open115" data-url="'+esc(g.url)+'" data-kw="'+esc(name)+'" title="在115分享页打开并定位到目录「'+esc(name)+'」（需安装油猴脚本）" onclick="openIn115(this)">在115打开此目录</button>':'')+
+       '<button class="save115" data-url="'+esc(g.url)+'" data-code="'+esc(g.share_code||'')+'" data-receive="'+esc(g.receive_code||'')+'" data-kw="'+esc(name)+'" data-title="'+esc(name)+'" '+
+       (isFile?'data-fid="'+esc(s.fid||'')+'"':'data-dirpath="'+esc(dp)+'"')+
+       ' title="'+(isFile?'只转存这一个文件':'转存整个目录「'+esc(name)+'」（含其全部子目录和文件）')+'" onclick="saveTo115(this)">'+
+       (isFile?'转存此文件':'转存此目录')+'</button></div>';
+  });
+  return h+'</div>';
+}
+/* 长文件名/目录名：手机点击展开全称，再点收起 */
+function toggleFullName(el){
+  el.classList.toggle('expanded');
+  const row=el.closest('.srow')||el.closest('.lvlrow');
+  if(row)row.classList.toggle('expanded');
+}
+function saveTo115(btn){
+  const url=btn.dataset.url||'',code=btn.dataset.code||'',receive=btn.dataset.receive||'',
+        kw=btn.dataset.kw||'',title=btn.dataset.title||'',fid=btn.dataset.fid||'';
+  let dp=[]; try{dp=JSON.parse(btn.dataset.dirpath||'[]')}catch(e){dp=[]}
+  if(!code){alert('该大包缺少分享码，无法转存');return}
+  if(!/^https?:\/\//i.test(url)){alert('分享链接格式异常，无法转存');return}
+  const payload=encodeURIComponent(JSON.stringify({c:code,r:receive,k:kw,t:title,d:'0',f:fid,dp:dp}));
+  window.open('https://115.com/?__mfsave='+payload+'#/msave/'+payload,'_blank','noopener');
+}
+/* ===== 前端搜索：与服务端 search() 逻辑对齐 ===== */
+let DATA=null;
+/* 加载索引数据：优先流式读取，按 Content-Length 反馈下载进度；
+      JSON.parse 阶段另给提示，避免大文件解析时用户以为卡住。 */
+function setLoad(pct,label){
+  var fill=document.getElementById('loadFill'),text=document.getElementById('loadText');
+  if(fill)fill.style.width=pct+'%';
+  if(text)text.textContent=label;
+}
+/* ===== 数据注入版：页面本身不含数据，数据由 QQ 群文件 LOAD 注入 ===== */
+function setLoad(pct,label){
+  var fill=document.getElementById('loadFill'),text=document.getElementById('loadText');
+  if(fill)fill.style.width=pct+'%';
+  if(text)text.textContent=label;
+}
+function readFileAsArrayBuffer(file,onProgress){
+  return new Promise(function(resolve,reject){
+    var fr=new FileReader();
+    fr.onprogress=function(e){if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total)};
+    fr.onload=function(){resolve(fr.result)};
+    fr.onerror=function(){reject(fr.error||new Error('文件读取失败'))};
+    fr.readAsArrayBuffer(file);
+  });
+}
+function readFileAsText(file,onProgress){
+  return new Promise(function(resolve,reject){
+    var fr=new FileReader();
+    fr.onprogress=function(e){if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total)};
+    fr.onload=function(){resolve(fr.result)};
+    fr.onerror=function(){reject(fr.error||new Error('文件读取失败'))};
+    fr.readAsText(file,'utf-8');
+  });
+}
+async function gunzipText(buf,onProgress){
+  if(typeof DecompressionStream==='undefined'){
+    throw new Error('当前浏览器不支持 gzip 解压，请用新版 Chrome/Edge；或把 data.json.gz 解压成 data.json 后再 LOAD');
+  }
+  if(onProgress)onProgress(0.15);
+  await new Promise(function(r){setTimeout(r,20)});
+  var stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  var text=await new Response(stream).text();
+  return text;
+}
+function normalizeInjected(obj,file){
+  var d=obj&&obj.data?obj.data:obj;
+  if(!d||!d.pkgs||typeof d.pkgs!=='object'||Array.isArray(d.pkgs)||!Array.isArray(d.groups)){
+    throw new Error('数据格式不对：需要包含 pkgs（对象）和 groups（数组）的 data.json / data.json.gz');
+  }
+  return {pkgs:d.pkgs,groups:d.groups,version:d.version||d.exported_at||file.name};
+}
+async function injectFile(file){
+  var btn=$('loadBtn'); if(btn)btn.disabled=true;
+  try{
+    setLoad(1,'正在读取 '+file.name+'…');
+    var isGz=/\.gz$/i.test(file.name)||file.type==='application/gzip'||file.type==='application/x-gzip';
+    var text;
+    if(isGz){
+      var buf=await readFileAsArrayBuffer(file,function(r){
+        setLoad(Math.round(r*55),'正在读取压缩数据 '+fmtSize(file.size)+'…');
+      });
+      setLoad(58,'正在解压数据，请稍候…');
+      await new Promise(function(r){setTimeout(r,30)});
+      text=await gunzipText(buf,function(r){setLoad(60+Math.round(r*20),'正在解压数据…')});
+      buf=null;
+    }else{
+      text=await readFileAsText(file,function(r){
+        setLoad(Math.round(r*70),'正在读取数据文件 '+fmtSize(file.size)+'…');
+      });
+    }
+    setLoad(85,'正在解析索引数据，请稍候…');
+    await new Promise(function(r){setTimeout(r,30)});
+    var obj=JSON.parse(text); text=null;
+    var d=normalizeInjected(obj,file); obj=null;
+    DATA=d;
+    window.__cacheInfo='注入版：数据仅保存在当前页面内存，刷新后需重新 LOAD；与 GitHub Pages 版缓存/数据完全隔离。';
+    $('q').disabled=false;$('searchBtn').disabled=false;
+    $('searchHint').textContent='输入片名后点【搜索】；多个词用空格隔开表示全部命中，如「豪斯医生 第3季」。';
+    if($('barMsg'))$('barMsg').innerHTML='<b>数据注入版</b> · 数据文件 <b>'+esc(file.name)+'</b> · '+d.groups.length+' 个作品目录 · 已加载 ✓';
+    if(btn)btn.textContent='重新 LOAD';
+    setLoad(100,'数据注入完成 ✓');
+  }catch(e){
+    console.error(e);
+    setLoad(0,'注入失败');
+    if($('barMsg'))$('barMsg').innerHTML='<b style="color:#b91c1c">注入失败：</b>'+esc(e.message)+' · 请确认选择了 QQ 群文件里的 data.json.gz 或 data.json';
+  }finally{
+    if(btn)btn.disabled=false;
+  }
+}
+
+function queryTerms(q){
+  q=(q||'').trim(); if(!q)return [];
+  const parts=q.split(/[\s._\-]+/).filter(Boolean);
+  return parts.length?parts:[q];
+}
+function localSearch(q,limit){
+  limit=limit||30; q=(q||'').trim();
+  if(!q)return {groups:[],total_files:0};
+  // 复合查询（AND）：每个词都要在完整小写路径里命中，不要求相邻、顺序无关。
+  const terms=queryTerms(q).map(t=>t.toLowerCase());
+  const groups=[]; let total=0;
+  for(const g of DATA.groups){
+    const pid=g[0],topdir=g[1],root=g[2],files=g[3];
+    const meta=DATA.pkgs[pid]; if(!meta)continue;
+    const prefixLow=(root+'/'+topdir+'/').toLowerCase();
+    const matched=[];
+    for(const f of files){
+      const fullLow=prefixLow+f[0].toLowerCase();
+      let hit=true;
+      for(let i=0;i<terms.length;i++){if(fullLow.indexOf(terms[i])<0){hit=false;break}}
+      if(hit)matched.push(f);
+    }
+    if(!matched.length)continue;
+    const hits=matched.length;
+    let bytes=0; for(const f of matched)bytes+=Number(f[1]||0);
+    total+=hits;
+    const samples=matched.slice(0,5).map(f=>{
+      const fullPath=root+'/'+topdir+'/'+f[0];
+      return {name:f[0].split('/').pop(),path:fullPath,size:f[1],fid:f[2]};
+    });
+    const parts=(samples[0]?samples[0].path:'').split('/');
+    const dirpath=(parts.length>=2&&parts[1]===topdir)?parts.slice(0,2):[];
+    groups.push({
+      package_id:pid,package_title:meta.title,alias:meta.alias,share_size:meta.share_size,
+      url:meta.url,share_code:meta.share_code,receive_code:meta.receive_code,
+      topdir:topdir,hits:hits,bytes:bytes,samples:samples,
+      rep_fid:matched[0][2]||'',dirpath:dirpath
+    });
+  }
+  groups.sort((a,b)=>(b.hits-a.hits)||(b.bytes-a.bytes));
+  return {groups:groups.slice(0,limit),total_files:total};
+}
+/* ===== 结果渲染（与线上查询页一致） ===== */
+function renderResults(d,q){
+  if(!d.groups.length){$('results').innerHTML='<div class="empty">没有找到包含「'+esc(q)+'」的大包。</div>';return}
+  const byPkg=new Map();
+  for(const g of d.groups){const k=g.package_id;if(!byPkg.has(k))byPkg.set(k,[]);byPkg.get(k).push(g)}
+  const PAL=['#2563eb','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d'];
+  let idx=0,h='<div class="summary">找到 <b>'+byPkg.size+'</b> 个大包 / <b>'+d.groups.length+'</b> 个作品目录 / <b>'+d.total_files+'</b> 个匹配文件</div>';
+  for(const [pid,gs] of byPkg){
+    const color=PAL[idx%PAL.length],num=idx+1;idx++;
+    const first=gs[0];
+    const pkgFiles=gs.reduce((a,g)=>a+(g.hits||0),0);
+    const pkgBytes=gs.reduce((a,g)=>a+(g.bytes||0),0);
+    const dispName=first.alias||first.package_title||'未命名大包';
+    h+='<div class="pkgcard" style="border-left-color:'+color+'">'+
+       '<div class="pkghead"><div class="pkgheadtop">'+
+         '<span class="pkgnum" style="background:'+color+'">'+num+'</span>'+
+         '<a class="pkgtitle" href="'+esc(first.url)+'" target="_blank" rel="noopener">'+esc(dispName)+'</a>'+
+         (function(){var t=mediaTags(gs);return t?'<span class="ftags">'+t+'</span>':''})()+
+         (first.alias?'<span class="badge" title="原名：'+esc(first.package_title||'')+'">别名</span>':'')+
+         '<button class="copyurl" data-url="'+esc(first.url)+'" title="复制该大包完整 URL" onclick="copyText(this.dataset.url,this)">复制URL</button>'+
+         '<button class="open115" data-url="'+esc(first.url)+'" data-kw="'+esc(q)+'" title="在115中打开并搜索「'+esc(q)+'」（需安装油猴脚本）" onclick="openIn115(this)">在115中打开 ↗</button>'+
+         '<button class="foldbtn" onclick="toggleDirs(\'dirs-'+pid+'\',this)">展开 '+gs.length+' 个目录 ▼</button>'+
+       '</div><div class="meta">本包命中 '+gs.length+' 个作品目录 · '+pkgFiles+' 个文件 · '+fmtSize(pkgBytes)+
+         (first.share_size?' · 包容量 '+fmtSize(first.share_size):'')+
+         ' · 访问码 '+esc(first.receive_code||'无')+'</div></div>'+
+       '<div class="dirlist" id="dirs-'+pid+'" style="display:none">';
+    for(const g of gs){
+      h+='<div class="diritem"><div class="dirhead">'+
+         '<span class="badge movie" title="'+esc(g.topdir)+'（点击展开全称）" onclick="toggleFullName(this)">'+esc(g.topdir)+'</span>'+
+         '<span class="dircount">'+g.hits+' 文件 · '+fmtSize(g.bytes)+'</span>'+
+         '<button class="open115" data-url="'+esc(g.url)+'" data-kw="'+esc(q)+'" title="在115中打开并搜索「'+esc(q)+'」（需安装油猴脚本）" onclick="openIn115(this)">在115中打开 ↗</button></div>'+
+         '<div class="samples">'+g.samples.map(s=>'<div class="srow" title="'+esc(s.path)+'">'+
+           '<span class="sname" title="'+esc(s.path)+'（点击展开全称）" onclick="toggleFullName(this)">'+esc(s.name)+'</span><span class="ssize">'+fmtSize(s.size)+'</span>'+
+           '<button class="lvlbtn" title="列出该文件从分享根到自身的完整路径，选择要转存的层级" onclick="toggleLevels(this)">选层级转存 ▾</button></div>'+
+           levelBoxHtml(s,g)).join('')+'</div></div>';
+    }
+    h+='</div></div>';
+  }
+  $('results').innerHTML=h;
+}
+function doSearch(){
+  const q=$('q').value.trim();
+  if(!q){$('results').innerHTML='';return}
+  if(!DATA){$('results').innerHTML='<div class="empty">请先点上方【LOAD 数据】注入 QQ 群文件里的数据。</div>';return}
+  const btn=$('searchBtn');btn.disabled=true;
+  try{renderResults(localSearch(q,30),q)}
+  catch(e){$('results').innerHTML='<div class="empty">搜索失败：'+esc(e.message)+'</div>'}
+  finally{btn.disabled=false}
+}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+$('searchBtn').onclick=doSearch;
+/* ===== 启动：加载数据 ===== */
+(function init(){
+  fixRelLinks();
+  $('q').disabled=true;$('searchBtn').disabled=true;
+  $('searchHint').textContent='请先点上方【LOAD 数据】选择 QQ 群文件里的 data.json.gz（或 data.json）。';
+  window.__cacheInfo='注入版：GitHub 站点为空壳，数据由本地文件注入；不与 GitHub Pages 版共享缓存。';
+  $('loadBtn').onclick=function(){$('fileInput').click()};
+  $('fileInput').onchange=function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(f)injectFile(f);
+    e.target.value='';
+  };
+  var wrap=document.querySelector('.wrap');
+  if(wrap){
+    wrap.addEventListener('dragover',function(e){e.preventDefault()});
+    wrap.addEventListener('drop',function(e){
+      e.preventDefault();
+      var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(f)injectFile(f);
+    });
+  }
+})();
+</script>
+</body>
+</html>
