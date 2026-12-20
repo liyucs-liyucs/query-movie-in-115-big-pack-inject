@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手机转存脚本安装 - 115 电影大包索引</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;--blue:#2563eb;--green:#059669;--orange:#ea580c;--red:#dc2626}
+*{box-sizing:border-box}
+body{font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);margin:0;padding:20px 14px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--muted);margin-bottom:16px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 18px;box-shadow:0 1px 2px rgba(0,0,0,.03);margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 8px}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:11px 13px;color:#9a3412;font-size:13px;margin-bottom:14px}
+.warn b{color:#c2410c}
+.ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:10px 12px;color:#166534;font-size:13px;margin-top:10px}
+.hl{background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;color:#92400e;font-size:13px;margin-top:10px}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+a.btn,button.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border:0;border-radius:8px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+a.btn:hover,button.btn:hover{filter:brightness(.94)}
+a.btn.ghost,button.btn.ghost{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+a.btn.green{background:var(--green)}
+a.btn.big{display:block;text-align:center;font-size:16px;padding:16px;margin-top:10px;background:var(--orange)}
+ol,ul{margin:8px 0;padding-left:22px}
+li{margin:6px 0}
+code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:12px/1.5 Consolas,monospace;color:#b91c1c;word-break:break-all}
+.btabs{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 10px}
+.btabs button{background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:7px;padding:8px 15px;font-size:14px;cursor:pointer;touch-action:manipulation}
+.btabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.detected{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:5px 10px;color:#166534;font-size:12px;display:inline-block;margin-bottom:6px}
+.copybar{display:flex;gap:8px;margin-top:9px}
+.copybar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:12px Consolas,monospace;color:#374151;background:#fafafa}
+.tip{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.7}
+.version{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:600}
+.copyright{color:#9ca3af;font-size:11px;text-align:center;margin-top:18px;line-height:1.8}
+.copyright a{color:#6b7280;text-decoration:none}
+@media(max-width:600px){body{padding:14px 10px}.card{padding:14px 13px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📱 手机转存脚本安装</h1>
+  <div class="sub">115 电影大包索引 · 手机单文件快速转存 · <span class="version">脚本 v0.17</span></div>
+
+  <div class="warn">
+    <b>⚠️ 与电脑完整版二选一，不要同时装。</b><br>
+    本脚本是<b>手机专用简化版</b>：从查询页点【转存此文件】后，弹一个大确认框，一键转存到网盘「云下载」目录。
+    它和电脑版的「打开即定位 / 就地转存」脚本都监听同一个转存参数，<b>同一个浏览器里同时启用会重复弹框</b>。
+    手机上只装这一个即可；电脑浏览器请用完整版安装页。
+  </div>
+
+  <div class="card">
+    <h2>第 1 步：给手机浏览器装「脚本管理器」</h2>
+    <div id="uaLine" class="detected">正在识别设备…</div>
+    <div class="btabs" id="uaTabs"></div>
+    <div id="uaPanel"></div>
+  </div>
+
+  <div class="card">
+    <h2>第 2 步：安装转存脚本</h2>
+    <p style="margin:4px 0;color:#374151">第 1 步的脚本管理器装好后，点下面按钮：</p>
+    <a class="btn big" href="115_single_save_mobile.user.js" target="_blank" rel="noopener" title="打开脚本文本页，脚本管理器会拦截并弹出安装确认">① 点此在线安装脚本（v0.17）</a>
+    <a class="btn ghost" href="115_single_save_mobile.user.js" download="115_single_save_mobile.user.js" style="display:block;text-align:center;margin-top:9px">② 下载脚本文件（备用 / iPhone 导入用）</a>
+    <div class="ok">核对脚本名为「<b>115大包索引 - 手机单文件转存（云下载版）</b>」，版本 <b>0.17</b>，点确认安装。以后再点一次这个按钮即可覆盖更新到最新版。</div>
+    <div class="hl" id="installHint"><b>点在线安装没弹出确认页？</b> iPhone 用户请按上方步骤，在脚本文本页点地址栏左侧的扩展图标手动导入；安卓用户确认已装 Kiwi + 油猴。也可用【② 下载脚本文件】手动导入。</div>
+  </div>
+
+  <div class="card">
+    <h2>第 3 步：怎么用</h2>
+    <ol>
+      <li>在<b>已登录 115 网盘</b>的手机浏览器里打开查询页，搜到片名；</li>
+      <li>点结果里的【<b>转存此文件</b>】按钮，会自动打开 115 页面；</li>
+      <li>页面弹出确认框，核对文件名和保存位置，点【<b>确认转存</b>】；</li>
+      <li>提示「转存成功」后，到 115 网盘的「云下载」目录查看。</li>
+    </ol>
+    <div class="hl"><b>提示「目录不存在」？</b> 说明这个 CID 在你的账号里不存在。点确认框里的【<b>改存到根目录</b>】即可，文件会存到网盘根目录，任何账号都能成功。</div>
+  </div>
+
+  <div class="card">
+    <h2>把安装页发到群 / 发给别人</h2>
+    <p style="margin:4px 0;color:#374151">点按钮复制本页链接，发到 QQ 群，别人用手机打开即可按上面步骤安装：</p>
+    <div class="copybar"><input id="pageUrl" readonly><button class="btn ghost" id="copyBtn">复制</button></div>
+    <div class="btnrow"><a class="btn ghost" href="index.html">← 返回查询页</a></div>
+  </div>
+
+  <div class="copyright">
+    by: 网上小虫　邮箱 <a href="mailto:1085638@qq.com">1085638@qq.com</a>
+  </div>
+</div>
+
+<script>
+/* ===== 设备识别：iPhone/iPad 与安卓给出不同的脚本管理器安装步骤 ===== */
+(function(){
+  var CFG={
+    ios:{label:'iPhone / iPad',name:'Apple iOS / iPadOS（Safari）',
+      steps:[
+        'App Store 搜索安装 <b>Userscripts</b>（免费、开源；也可装付费的 Tampermonkey for Safari）',
+        '打开 iPhone <b>设置 → Safari浏览器 → 扩展</b>，开启 Userscripts，并设为允许访问<b>所有网站</b>（只给单个网站会导致跨站失效）',
+        '回到本页点【① 点此在线安装脚本】，会打开脚本文本页；点屏幕顶部地址栏左侧的 <b>Aa / 拼图图标 → Userscripts → 安装</b>',
+        '若上面不行：点【② 下载脚本文件】，在「文件」App 里找到它，打开 Userscripts App 设好脚本目录后导入（文件名不要带中文括号或空格，本脚本名是纯英文）',
+        '装好后到 115 页面，点地址栏左侧扩展图标确认脚本已启用'
+      ],
+      tip:'iOS 15 及以上可用。Userscripts 免费够用；Tampermonkey for Safari 需付费但操作更接近电脑版。二者装一个即可。'},
+    android:{label:'安卓手机',name:'Android（Kiwi 浏览器方案）',
+      steps:[
+        '安装 <b>Kiwi 浏览器</b>（安卓少数支持扩展的浏览器，各应用商店搜「Kiwi Browser」）',
+        '下载本站的油猴扩展 <a href="tampermonkey_stable.crx" download>tampermonkey_stable.crx</a>（也可从油猴官网下）',
+        'Kiwi 右上角三点菜单 → <b>扩展程序</b> → 开【开发者模式】→ 点【Load / 加载】→ 选刚才的 crx 文件',
+        '回到本页点【① 点此在线安装脚本】，Tampermonkey 会拦截并弹出安装确认页，点【安装】'
+      ],
+      tip:'安卓原生 Chrome 不支持扩展，所以需要 Kiwi 这类浏览器。装一次扩展后，以后所有油猴脚本都能用。'},
+    desktop:{label:'电脑 / 其他',name:'桌面浏览器或其他',
+      steps:[
+        '电脑用户请直接用<b>完整版安装页</b>（功能更全：目录定位 + 就地转存）',
+        '若坚持在电脑上装本简化版：先装 Tampermonkey，再点【① 点此在线安装脚本】',
+        '国产浏览器可在自身扩展中心搜索「Tampermonkey / 篡改猴」安装'
+      ],
+      tip:'本脚本主要为手机设计。电脑推荐完整版：<a href="install.html">打开完整版安装页 →</a>'}
+  };
+  function detect(){
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua))return 'ios';
+    if(/Android/i.test(ua))return 'android';
+    return 'desktop';
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var cur=detect(),tabs=document.getElementById('uaTabs'),panel=document.getElementById('uaPanel'),line=document.getElementById('uaLine');
+  Object.keys(CFG).forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.textContent=CFG[k].label;
+    b.onclick=function(){cur=k;render()};tabs.appendChild(b);
+  });
+  function render(){
+    Array.prototype.forEach.call(tabs.children,function(b,i){b.className=(Object.keys(CFG)[i]===cur?'on':'')});
+    var c=CFG[cur],h='<ol>';
+    c.steps.forEach(function(s){h+='<li>'+s+'</li>'});
+    h+='</ol><div class="tip">'+c.tip+'</div>';
+    panel.innerHTML=h;
+    line.textContent='已识别：'+c.name+'（识别不对请点上方标签切换）';
+  }
+  render();
+})();
+/* 填充本页链接 + 一键复制 */
+(function(){
+  var el=document.getElementById('pageUrl');if(!el)return;
+  el.value=location.href.split('#')[0];
+  document.getElementById('copyBtn').onclick=function(){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(el.value)}
+      else{el.select();document.execCommand('copy')}
+      this.textContent='已复制 ✓';
+      var btn=this;setTimeout(function(){btn.textContent='复制'},1800);
+    }catch(e){el.select();this.textContent='请长按复制'}
+  };
+})();
+</script>
+</body>
+</html>
