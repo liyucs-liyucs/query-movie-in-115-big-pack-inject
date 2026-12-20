@@ -34,6 +34,10 @@ code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1
 .copybar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:12px Consolas,monospace;color:#374151;background:#fafafa}
 .tip{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.7}
 .version{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:600}
+.authorline{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.authorline img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #d1d5db;flex:none}
+.authorline b{display:block;font-size:14px;color:#111827;line-height:1.5}
+.authorline span{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px}
 .copyright{color:#9ca3af;font-size:11px;text-align:center;margin-top:18px;line-height:1.8}
 .copyright a{color:#6b7280;text-decoration:none}
 @media(max-width:600px){body{padding:14px 10px}.card{padding:14px 13px}h1{font-size:19px}}
@@ -42,7 +46,15 @@ code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1
 <body>
 <div class="wrap">
   <h1>📱 手机转存脚本安装</h1>
-  <div class="sub">115 电影大包索引 · 手机单文件快速转存 · <span class="version">脚本 v0.17</span></div>
+  <div class="sub">115 电影大包索引 · 手机单文件快速转存 · <span class="version">脚本 v0.18</span></div>
+
+  <div class="authorline">
+    <img src="mobile_script_author.png" alt="随风头像">
+    <div>
+      <b>本脚本提供者：随风</b>
+      <span>原脚本来源：网上小虫；本版为修复与发布版，鸣谢原作者。</span>
+    </div>
+  </div>
 
   <div class="warn">
     <b>⚠️ 与电脑完整版二选一，不要同时装。</b><br>
@@ -61,9 +73,9 @@ code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1
   <div class="card">
     <h2>第 2 步：安装转存脚本</h2>
     <p style="margin:4px 0;color:#374151">第 1 步的脚本管理器装好后，点下面按钮：</p>
-    <a class="btn big" href="115_single_save_mobile.user.js" target="_blank" rel="noopener" title="打开脚本文本页，脚本管理器会拦截并弹出安装确认">① 点此在线安装脚本（v0.17）</a>
+    <a class="btn big" href="115_single_save_mobile.user.js" target="_blank" rel="noopener" title="打开脚本文本页，脚本管理器会拦截并弹出安装确认">① 点此在线安装脚本（v0.18）</a>
     <a class="btn ghost" href="115_single_save_mobile.user.js" download="115_single_save_mobile.user.js" style="display:block;text-align:center;margin-top:9px">② 下载脚本文件（备用 / iPhone 导入用）</a>
-    <div class="ok">核对脚本名为「<b>115大包索引 - 手机单文件转存（云下载版）</b>」，版本 <b>0.17</b>，点确认安装。以后再点一次这个按钮即可覆盖更新到最新版。</div>
+    <div class="ok">核对脚本名为「<b>115大包索引 - 手机单文件转存（云下载版）</b>」，版本 <b>0.18</b>，点确认安装。以后再点一次这个按钮即可覆盖更新到最新版。</div>
     <div class="hl" id="installHint"><b>点在线安装没弹出确认页？</b> iPhone 用户请按上方步骤，在脚本文本页点地址栏左侧的扩展图标手动导入；安卓用户确认已装 Kiwi + 油猴。也可用【② 下载脚本文件】手动导入。</div>
   </div>
 
@@ -86,7 +98,7 @@ code{background:#f3f4f6;border:1px solid var(--line);border-radius:4px;padding:1
   </div>
 
   <div class="copyright">
-    by: 网上小虫　邮箱 <a href="mailto:1085638@qq.com">1085638@qq.com</a>
+    本脚本提供者：随风　·　原脚本来源：网上小虫　邮箱 <a href="mailto:1085638@qq.com">1085638@qq.com</a>
   </div>
 </div>
 
